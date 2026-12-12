@@ -66,8 +66,15 @@ export function tissue({r,hair,lite,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,
   let under=smooth(-.352,-1.04,height)*(1-max(lh,la))
   let darkening=.94-.113*smooth(.52,.99,height)
   if(jaw){
-   const U=u/(r?.9:1),v=(y-Y)/(r?.82:1)
-   darkening*=1-.61*exp(-(((U-.55)/.21)**2+((v-.566)/.153)**2))-.47*exp(-(((U-1.78)/.13)**2+((v-.415)/.102)**2))
+   const U=u/(r?.9:1),v=(y-Y)/(r?.922:1)
+   darkening*=1-.61*exp(-(((U-.55)/.21)**2+((v-.566)/.153)**2))
+   // Let the aperture go dark with depth, leaving the raised rim lit.
+   const dx=U-(r?1.906:1.925),dy=v-(r?.306:.361),dz=Z/(r?.862:1)-(r?.301:.316)
+   const depth=-.59*dx-.781*dz-.205*dy
+   const along=.975*dy-.22*(.59*dx+.781*dz)
+   const across=.798*dx-.603*dz+(r?.31:.455)*along+.51*along*along
+   const radius=hypot(across/(r?.045:.055),along/(r?.149:.166))
+   darkening*=1-.973*smooth(1.51,.65,radius)*smooth(-.064,.051,depth)
    darkening*=.36+.64*smooth(-.06,.14,v)
   }
   darkening*=1-.29*exp(-((dy+.52)**2*2.1+(x-1.23)**2*6))*lat
@@ -143,7 +150,7 @@ export function tissue({r,hair,lite,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,
  const rand=()=>((m=Math.imul(1664525,m)+1013904223|0)>>>0)/4294967296
  for(let i=0;i<count;i++){
   let p=vec.fromArray(pos,3*i)
-  let u=(p.x-N)/(r?.9:1),v=(p.y-Y)/(r?.82:1)
+  let u=(p.x-N)/(r?.9:1),v=(p.y-Y)/(r?.922:1)
   if(u<.012||v<.106)continue
   dir.fromBufferAttribute(normal,i)
   let brow=smooth(.541,.838,v)*smooth(.89,.42,u)
@@ -151,7 +158,7 @@ export function tissue({r,hair,lite,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,
   let cheek=smooth(.43,.21,v)*smooth(.78,.22,u)
   let strength=max(cheek,brow,nose)
   if(!strength||rand()>.102*strength||dir.y<-.49)continue
-  if(abs(u-1.79)<.156&&abs(v-.41)<.11)continue
+  if(u>1.715&&v<.556)continue
   const center=p.clone().addScaledVector(dir,-.008)
   let a=V().crossVectors(dir,V(1,.14,.08)).normalize(),b=V().crossVectors(a,dir)
   let rad=(r?.72:1)*(.012+.037*rand()),h=(.24+.44*rand())*rad

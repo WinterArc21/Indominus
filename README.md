@@ -40,6 +40,8 @@ Open [the viewer](http://127.0.0.1:3000/). Set the `PORT` environment variable t
 | --- | --- |
 | ![Indominus rex](docs/indominus.jpg) | ![Indoraptor](docs/indoraptor.jpg) |
 
+[Compare the old and new heads at the same angle](docs/head-comparison.jpg). The top row shows the Indoraptor and the bottom row shows the Indominus. The revised meshes have carved nostrils, new snout profiles and realigned teeth.
+
 ## Build and test
 
 The compiled mesh data is included. To regenerate the viewer and source archive in `dist/`, run these commands with Node.js 22 or newer.
@@ -59,7 +61,7 @@ blender -b -P tests/importcheck.py
 For repeatable camera checks, install Playwright separately and set `CHROMIUM` to your Chromium executable, or use the browser installed by Playwright. The command below writes JPEGs into `.cache/views/`. Each argument selects the animal (0 or 1), camera, optional roar intensity, stride phase and time in seconds. Set `FULL=1` to test the full graphics path.
 
 ```sh
-node tests/views.cjs 0-face-.82-.32 1-profile-.21-.59 0-side 1-sf 1-sr
+node tests/views.cjs 0-front 0-oblique 1-oblique 1-lateral 1-over 0-face-.82-.32 0-side 1-sf 1-sr
 ```
 
 To regenerate the earlier film on a system with EGL, OpenGL and FFmpeg, install the film dependencies in a Python environment and run the renderer. It writes to `film/rendered.mp4` by default. After rendering, open `film/film-player.html` locally to watch it.

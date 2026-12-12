@@ -55,9 +55,20 @@ export function createAnimal(raptor,leather,lite=false){
   skin.tube(path,(q,t)=>pigment(q,shade).lerp(keratin,.87*t),b,lite?6:8,lite?1:2,1.5)
  }
  // Skull and mandible. The side wall is flattened at the tooth line.
- const upper=[[-.47,.16,.44,.008],[-.32,.017,.716,.352],[-.105,-.081,.88,.514],[.13,-.042,.937,.584],[.344,.014,.974,.591],[.552,.035,.94,.526],[.765,.073,.842,.457],[.97,.046,.775,.401],[1.24,-.014,.738,.388],[1.47,-.048,.723,.397],[1.702,-.013,.68,.358],[1.91,.017,.567,.28],[2.019,.089,.411,.149],[2.043,.161,.27,.005]]
- const lower=r?[[-.16,-.17,-.076,.01],[-.025,-.287,.027,.356],[.22,-.357,.068,.495],[.513,-.32,.013,.413],[.88,-.264,-.061,.342],[1.22,-.282,-.087,.316],[1.59,-.316,-.067,.295],[1.92,-.264,-.027,.218],[2.023,-.184,-.091,.004]]:[[-.175,-.18,-.08,.01],[-.04,-.298,.007,.335],[.156,-.411,.035,.495],[.418,-.432,.022,.489],[.677,-.372,-.014,.401],[1.06,-.361,-.049,.36],[1.4,-.378,-.088,.331],[1.72,-.344,-.062,.317],[1.917,-.269,-.022,.216],[1.979,-.198,-.114,.004]]
- const k=r?.9:1,ky=r?.82:1,kz=r?.786:1
+ // The gums and scutes follow the different maxillary rims in sculpt.py.
+ const upper=r?[
+  [-.47,.06,.47,.092],[-.28,-.135,.829,.437],[0,-.157,.969,.551],[.22,-.138,1.018,.594],
+  [.414,-.075,1.001,.544],[.60,-.005,.895,.469],[.79,.056,.81,.427],[1.02,-.005,.707,.391],
+  [1.235,-.085,.685,.375],[1.46,-.115,.673,.377],[1.72,-.123,.625,.368],
+  [1.87,-.12,.536,.343],[1.973,-.122,.44,.293],[2.046,-.105,.347,.204],[2.093,.064,.1,.016]
+ ]:[[-.47,.16,.44,.008],[-.32,.017,.716,.352],[-.105,-.081,.88,.514],[.13,-.042,.937,.584],[.344,.014,.974,.591],[.552,.035,.94,.526],[.765,.073,.842,.457],[.97,.046,.775,.401],[1.24,-.014,.738,.388],[1.47,-.048,.723,.397],[1.702,-.056,.68,.394],[1.86,-.053,.626,.382],[1.959,-.045,.553,.337],[2.029,-.034,.444,.272],[2.115,.065,.23,.081]]
+ const lower=r?[
+  [-.249,-.215,-.072,.021],[-.085,-.43,-.034,.382],[.215,-.493,.038,.516],
+  [.463,-.456,.013,.479],[.725,-.387,.011,.403],[.933,-.348,-.043,.358],
+  [1.23,-.36,-.093,.337],[1.573,-.389,-.119,.322],[1.873,-.39,-.125,.266],
+  [1.982,-.334,-.147,.173],[2.034,-.241,-.196,.015]
+ ]:[[-.175,-.18,-.08,.01],[-.04,-.298,.007,.335],[.156,-.411,.035,.495],[.418,-.432,.022,.489],[.677,-.372,-.014,.401],[1.06,-.361,-.049,.36],[1.4,-.378,-.088,.331],[1.72,-.344,-.062,.317],[1.904,-.306,-.037,.257],[1.974,-.25,-.072,.17],[2.012,-.186,-.131,.009]]
+ const k=r?.9:1,ky=r?.922:1,kz=r?.862:1
  const face=(x,y,z)=>V(N+x*k,Y+y*ky,z*kz)
  const point=(x,y,z,...rr)=>[...face(x,y,z).toArray(),...rr.map(v=>v*kz)]
  function cranial(data,b,isJaw){
@@ -85,7 +96,7 @@ export function createAnimal(raptor,leather,lite=false){
   gaze.push([globe,q])
   lump(wet,.541,.565,.473,.094,.056,.068,C(0x110b08),skull,-.18,.25)
   const pupilSpace=(a,t,depth)=>{
-   let u=.047*t*cos(a),v=.041*t*sin(a)
+   let u=(r?.054:.047)*t*cos(a),v=(r?.046:.041)*t*sin(a)
    return face(.556+.963*u+depth*.28,.562+v-.15*u,(.523-.28*u+.96*depth)*q)
   }
   for(let dome of [false,true]){
@@ -101,7 +112,6 @@ export function createAnimal(raptor,leather,lite=false){
    },q>0)
   }
   line([[.442,.558,.508,.001],[.51,.519,.535,.004],[.594,.512,.526,.003],[.634,.522,.499,.001]],skull,C(0x664434),wet)
-  lump(hair,1.796,.407,.254,.088,.032,.016,C(0x040504),skull,-.75,.34)
   // Wrinkled upper eyelid rotates across the cornea around a local hinge.
   let lid=bone(q>0?'Lid_L':'Lid_R',skull,...face(.541,.565,.476*q).toArray())
   lids.push([lid,q])
@@ -120,7 +130,7 @@ export function createAnimal(raptor,leather,lite=false){
   for(let j=0;j<15;j++){
    let x=.809+.071*j,u=atX(upper,x)
    let w=.016+.039*rand()
-   lump(skin,x,u[2]-.042+rand()*.03-(r?.14:0),u[3]*(.316+.25*rand()),w*1.94,w,w*.96,p=>pigment(p,.82))
+   lump(skin,x,u[2]-.057+rand()*.03,u[3]*(.316+.25*rand()),w*1.94,w,w*.96,p=>pigment(p,.82))
   }
   for(let j=0;j<6;j++){
    let p=face(.25-j*.091,.71+.114*sin(j),q*(.456+.078*sin(j*.7)))
@@ -129,7 +139,7 @@ export function createAnimal(raptor,leather,lite=false){
   }
   for(let j=0;j<(r?14:46);j++){
    const x=-.08+rand()*.94,[,lo,hi,w]=atX(upper,x),z=w*q*(.37+.36*rand())
-   const p=face(x,hi-.082-(r?.14:0),z)
+   const p=face(x,hi-.101,z)
    spike(p,.094+rand()*.133,.055+rand()*.035,V(-.61,.83,q*.41),skull,.87)
   }
   for(let j=0;j<24;j++){
@@ -138,24 +148,26 @@ export function createAnimal(raptor,leather,lite=false){
   }
   for(let down of [false,true]){
    let data=down?lower:upper,b=down?jaw:skull,sg=down?1:-1,count=down?15:17
-   const socket=(x)=>{let [,lo,hi,w]=atX(data,x);return [x,down?hi-.047:lo+(r?.072:.077),w*(down?.697:r?.684:.754)]}
-   let roots=Array.from({length:35},(_,i)=>[...socket(.27+i*(down?1.639:1.694)/34),.031+.013*rand(),.035+.024*rand()])
+   const socket=(x)=>{let [,lo,hi,w]=atX(data,x);return [x,down?hi-.054:lo+(r?.109:.092),w*(down?.68:r?.731:.748)]}
+   let roots=Array.from({length:35},(_,i)=>[...socket(.27+i*(down?1.639:1.694)/34),.027+.012*rand(),.025+.016*rand()])
    line(roots,b,gum,wet)
    for(let j=0;j<count;j++){
-    let [x,y,z]=socket((down?.554:.467)+(down?1.374:1.51)*j/(count-1))
-    let l=(down?.154:.221)*(.57+.726*rand())*(j<3?.69:1)*(j%4===0?1.27:1)
+    let [x,y,z]=socket((down?.554:.467)+(down?1.352:1.51)*j/(count-1))
+    let l=(down?.158:.223)*(.57+.726*rand())*(j<3?.69:1)*(j%4===0?1.27:1)
     const worn=rand()<.094
     if(worn)l*=.56
     let w=(r?.942:1)*(.028+.021*rand()),hook=rand()*.068-.019,stain=.61+.33*rand()
-    y+=sg*.021
+    y+=sg*(down?.018:.011)
     x+=.045*(rand()-.53)
     let c=hook+.011,off=rand()*.041
-    lump(wet,x,y-sg*.013,z,w*1.37,.046,w*1.13,p=>gum.clone().multiplyScalar(.52+rand()*.7),b)
+    lump(wet,x,y-sg*.013,z,w*1.26,.036,w*1.08,p=>gum.clone().multiplyScalar(.52+rand()*.7),b)
     line([[x,y,z,w],[x+.008,y+sg*l*.34,z+.018,w*.82],[x-.31*c,y+sg*l*.75,z+.018+off*.54,w*.44],[x-c,y+sg*l,z+.022+off,worn?.011:.001]],b,(p,t)=>C(0x3b1c11).lerp(C(0xd6c79d),smooth(.03,.81,t)*(stain+.18*rand()+.25*n(p.x*155,p.y*48,p.z*78))),horn)
    }
    for(let j=0;j<2;j++){
-    let x=down?1.917:1.98,y=down?-.091:.104,z=.038+.071*j
-    line([[x,y,z,.038],[x+.009,y+sg*.089,z,.029],[x-.009,y+sg*.165,z,.001]],b,(p,t)=>C(0x5d341e).lerp(C(0xcaba8e),t),horn)
+    let x=down?1.958-.024*j:(r?2.037:2.061)-.028*j
+    let y=down?(r?-.19:-.109):(r?-.047:.026),z=.038+.078*j
+    const len=down?(r?.147:.126):.167+.022*j
+    line([[x,y,z,.038],[x+.009,y+sg*len*.52,z,.029],[x-.009,y+sg*len,z,.001]],b,(p,t)=>C(0x5d341e).lerp(C(0xcaba8e),t),horn)
    }
   }
   // The thin saliva bridges use the same two bones as the cheek web.
@@ -175,9 +187,9 @@ export function createAnimal(raptor,leather,lite=false){
  const tongue=bone('Tongue',jaw,...face(.395,-.14,0).toArray())
  for(let j=0;j<13;j++){
   let x=.44+j*.109,w=.249-.028*x
-  wet.tube([point(x,.084,-w,.012),point(x-.048,.025,0,.035,.029),point(x,.084,w,.012)],inside,skull,9,4,1,V(1,0,0))
+  wet.tube([point(x,.084,-w,.012),point(x-.048,atX(upper,x)[1]+.016,0,.035,.029),point(x,.084,w,.012)],inside,skull,9,4,1,V(1,0,0))
  }
- wet.tube([point(.02,-.167,0,.217,.11),point(.54,-.114,0,.276,.123),point(1.14,-.14,0,.223,.098),point(1.523,-.118,0,.157,.061),point(1.76,-.105,0,.006,.005)],(p,t)=>inside.clone().lerp(C(0x6b343b),t*(.68+.34*rand())),(p,t)=>[jaw,tongue,smooth(.17,.81,t)],30,8)
+ wet.tube([point(.02,-.167,0,.217,.11),point(.54,-.114,0,.276,.123),point(1.14,r?-.189:-.14,0,.223,.098),point(1.523,r?-.174:-.118,0,.157,.061),point(1.76,r?-.156:-.105,0,.006,.005)],(p,t)=>inside.clone().lerp(C(0x6b343b),t*(.68+.34*rand())),(p,t)=>[jaw,tongue,smooth(.17,.81,t)],30,8)
  const legs=[]
  for(let q of [1,-1]){
   let label=q===1?'L':'R',z=(r?.475:.597)*q
@@ -293,7 +305,7 @@ export function createAnimal(raptor,leather,lite=false){
   bones[thorax].rotation.set(-roll*1.35,-yaw*1.51,.018*sin(2*w-.86)*walk+.096*roar+.013*breath-.108*stalk)
   bones[neck].rotation.set(.026*sin(t*1.79),.053*sin(t*1.13)+yaw*.23+.141*scan,.019*sin(t*1.36)+.033*sin(2*w-.9)*walk+.234*roar-.067*stalk+.026*breath)
   bones[skull].rotation.set(.028*sin(t*2.6),.071*sin(t*1.31+.72)+.188*scan+.052*dart,-.136+.156*stalk-.098*abs(scan)+.038*sin(2*w-2.71)*walk+.113*roar+.022*roar*sin(t*17))
-  bones[jaw].rotation.z=-(r?.097:.064)-.021*sin(t*3.34)-.687*roar-.022*roar*sin(t*19)
+  bones[jaw].rotation.z=-(r?.053:.064)-.021*sin(t*3.34)-.687*roar-.022*roar*sin(t*19)
   tail.forEach((id,i)=>bones[id].rotation.set(0,(i===0?-.49*yaw:0)+(r?.082:.047)*sin(w-(r?.643:.46)*i)*walk+.034*glance((seconds-.124*i+10)%10)+.031*cos(t*1.26-.44*i),.018*sin(2*w-.49*i)*walk+.025*sin(t*1.25-i*.78)))
   let contacts=[]
   for(let {P,hip,knee,heel,foot,arm,elbow,wrist,q,scap,glute,flank} of legs){

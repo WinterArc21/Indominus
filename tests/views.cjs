@@ -12,7 +12,7 @@ const fs=require('fs'),{chromium}=require('playwright')
    world.clear();world.contact(0,.1,0,9*a.size,2.91*a.size,.73)
    contacts.forEach((v,k)=>world.contact(k+1,v.x*a.size,v.z*a.size,1.47*a.size,.93*a.size,.94-v.height))
    let head=centerHead(a).divideScalar(a.size)
-   const views={side:[[0,2.6,15.5],[-1,2.22,0]],sf:[[11,3.4,0],[0,2.27,0]],sr:[[-13,3.4,3],[0,2.32,0]],sdiag:[[8,4.3,10],[.94,2.52,0]],face:[[4.13,.41,2.93]],profile:[[.97,.28,3.48]],eye:[[.38,.087,1.23]],teeth:[[4,.32,.61]],walk:[[5,3,13],[.02,2.4,0]]}
+   const views={front:[[3.72,.2,.03]],oblique:[[2.71,.46,2.59]],lateral:[[.22,.31,3.45]],over:[[2.23,2.56,2.43]],side:[[0,2.6,15.5],[-1,2.22,0]],sf:[[11,3.4,0],[0,2.27,0]],sr:[[-13,3.4,3],[0,2.32,0]],sdiag:[[8,4.3,10],[.94,2.52,0]],face:[[4.13,.41,2.93]],profile:[[.97,.28,3.48]],eye:[[.38,.087,1.23]],teeth:[[4,.32,.61]],walk:[[5,3,13],[.02,2.4,0]]}
    const [cp,aim]=views[cam],target=aim?V(...aim):cam==='eye'?a.head.localToWorld(V(.54,.56,.51)).divideScalar(a.size):head
    camera.position.copy(V(...cp).add(aim?V():target).multiplyScalar(a.size))
    camera.lookAt(target.multiplyScalar(a.size));camera.updateMatrixWorld()

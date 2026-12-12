@@ -20,6 +20,15 @@ const scales=`
  vec3 muzzle=bindP-vec3(frameSize.y,frameSize.z,0.);
  float oral=smoothstep(.02,.42,muzzle.x)*(1.-smoothstep(.15,.31,abs(bindP.z)))
             *(1.-smoothstep(.09,.23,abs(muzzle.y+.026)))*smoothstep(.18,.85,abs(rawN.y));
+ // Occlude canopy reflections deep inside the nares, including in
+ // close-up views where a specular highlight can fill the opening.
+ vec3 nasal=vec3(muzzle.xy,abs(muzzle.z));
+ vec3 hole=frameSize.w<.7?nasal/vec3(.9,.922,.862)-vec3(1.906,.306,.301):nasal-vec3(1.925,.361,.316);
+ float recess=dot(hole,vec3(-.59,-.205,-.781));
+ float lengthwise=dot(hole,vec3(-.13,.975,-.172));
+ float across=dot(hole,vec3(.798,0.,-.603))+(frameSize.w<.7?.31:.455)*lengthwise+.51*lengthwise*lengthwise;
+ float vent=smoothstep(.008,.076,recess)*(1.-smoothstep(.164,.23,length(hole)))
+             *(1.-smoothstep(.052,.086,abs(across)));
  float cheek=smoothstep(-.35,.36,muzzle.x)*smoothstep(-.33,.28,muzzle.y);
  float joint=(1.-smoothstep(.61,1.15,abs(bindP.x-.31)))*(1.-smoothstep(.29,.99,abs(flank+.57)));
  float throat=(1.-smoothstep(.14,.81,abs(muzzle.x+.51)))*smoothstep(.0,.63,-muzzle.y);
@@ -119,7 +128,7 @@ export function illuminate(animals,world){
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(.409+.77*(.854-coat.z)+.12*(.52-mottling)-.157*slick+.08*scar+.078*pinch+.235*oral,.226,.65);')
     .replace('#include <normal_fragment_maps>',wrinkles)
    if(skin)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
-     outgoingLight*=mix(vec3(1.),vec3(.16,.061,.047),oral);
+     outgoingLight*=mix(vec3(1.),vec3(.16,.061,.047),oral)*(1.-.976*vent);
      #include <opaque_fragment>`)
    if(mouth||enamel)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec2 p=bindP.xy+bindP.z*vec2(.66,-.45);
