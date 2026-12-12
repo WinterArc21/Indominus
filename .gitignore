@@ -7,7 +7,6 @@ __pycache__/
 .DS_Store
 *.log
 *.wav
-film/picture.mp4
+film/*.mp4
 film/shot*.jpg
 .cache/
-film/rendered.mp4

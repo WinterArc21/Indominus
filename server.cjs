@@ -1,16 +1,12 @@
 const fs=require('fs'),http=require('http');
 process.chdir(__dirname)
-const movie='film/Forest-Crossing.mp4'
-const files=new Map([['/',['dist/Forest-Crossing.html','text/html; charset=utf-8']],['/film',['film/film-player.html','text/html; charset=utf-8']],['/film.mp4',[movie,'video/mp4']],['/poster.jpg',['film/poster.jpg','image/jpeg']],['/download',[movie,'video/mp4']]])
 http.createServer((req,res)=>{
  const url=req.url.split('?')[0]
- const entry=files.get(url)
- if(!entry||!['HEAD','GET'].includes(req.method))return res.writeHead(404).end()
- const [file,type]=entry
+ if(url!=='/'||!['HEAD','GET'].includes(req.method))return res.writeHead(404).end()
+ const file='dist/Forest-Crossing.html',type='text/html; charset=utf-8'
  if(!fs.existsSync(file))return res.writeHead(503).end()
  const n=fs.statSync(file).size
  const headers={'Content-Type':type,'Cache-Control':'private, max-age=600','Accept-Ranges':'bytes'}
- if(url=='/download')headers['Content-Disposition']='attachment; filename="Forest-Crossing.mp4"'
  const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
  let start=0,end=n-1
  if(range){

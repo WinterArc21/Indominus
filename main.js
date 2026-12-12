@@ -22,8 +22,7 @@ const paths={
  mode:'M12 2 5 11h3l-5 7h18l-5-7h3zM12 18v4',
  downloads:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
  model:'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5m-10 5v10',
- code:'M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-3 18',
- film:'M3 4h18v16H3zM10 9l5 3-5 3z'
+ code:'M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-3 18'
 }
 function icon(id,key=id,text){
  let el=$(id),v=el.querySelector('svg');if(v)v.remove()
@@ -32,9 +31,8 @@ function icon(id,key=id,text){
 }
 icon('pause','pause','Pause');icon('spin','spin','Auto orbit');icon('closeup','closeup','Head view')
 icon('mode','mode','Studio view');icon('reset','reset','Reset camera')
-for(let i of ['audio','downloads','roar','film'])icon(i)
+for(let i of ['audio','downloads','roar'])icon(i)
 icon('source','code');icon('offline','downloads');icon('rexGLB','model');icon('rapGLB','model')
-if(location.protocol==='file:'||!location.hostname)$('film').hidden=true
 let toastTimer
 function note(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').hidden=true,2400)}
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})

@@ -8,13 +8,13 @@ Orbit an Indominus rex and an Indoraptor as they walk through a rain-soaked fore
 
 Download [Forest-Crossing.html](dist/Forest-Crossing.html) using GitHub’s **Download raw file** button and open it in a browser with hardware acceleration. The HTML includes the models, textures, audio and source archive.
 
-To serve both the viewer and the earlier film from a local clone, run the following command from the repository root with Node.js 22 or newer.
+To serve the viewer from a local clone, run the following command from the repository root with Node.js 22 or newer.
 
 ```sh
 node server.cjs
 ```
 
-Open [the viewer](http://127.0.0.1:3000/) or [the 22-second film](http://127.0.0.1:3000/film). Set the `PORT` environment variable to use a different port.
+Open [the viewer](http://127.0.0.1:3000/). Set the `PORT` environment variable to use a different port.
 
 | Action | Control |
 | --- | --- |
@@ -31,7 +31,7 @@ Open [the viewer](http://127.0.0.1:3000/) or [the 22-second film](http://127.0.0
 
 - [Indominus rex](models/Indominus_rex.glb) and [Indoraptor](models/Indoraptor.glb) are animated GLBs for Blender and other glTF viewers. Play the in-place `Walk_and_roar` clip to see three strides. The interactive scene adds the moving environment, light through the canopy, water and sound.
 - [Viewer source archive](dist/Forest-Crossing-source.zip) contains the editable interactive project and its assets. The same source is available at the repository root.
-- [Forest Crossing MP4](film/Forest-Crossing.mp4) is the earlier 2.5D film. Its [renderer, artwork and sound generator](film/) are separate from the interactive 3D models.
+- The [2.5D film source](film/) includes the renderer, artwork and sound generator for local rendering.
 - [Technical notes](README.txt) cover mesh generation, animation, rendering and model scale.
 
 | Indominus rex | Indoraptor |
@@ -54,7 +54,7 @@ bash tests/run.sh
 blender -b -P tests/importcheck.py
 ```
 
-To regenerate the earlier film on a system with EGL, OpenGL and FFmpeg, install the film dependencies in a Python environment and run the renderer. It writes to `film/rendered.mp4` by default.
+To regenerate the earlier film on a system with EGL, OpenGL and FFmpeg, install the film dependencies in a Python environment and run the renderer. It writes to `film/rendered.mp4` by default. After rendering, open `film/film-player.html` locally to watch it.
 
 ```sh
 python3 -m pip install numpy scipy moderngl opencv-python-headless
