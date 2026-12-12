@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Forest Crossing | 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1718;color:#f7f6e9;overflow:hidden;font:14px Arial,Helvetica,sans-serif;user-select:none}
+canvas,main,.veil{position:absolute;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}
+.veil{background:linear-gradient(#041010a1,transparent 20%,transparent 76%,#030d10a6),radial-gradient(ellipse 76% 85% at center,transparent 52%,#030f1166);pointer-events:none}
+header{display:flex;align-items:center;justify-content:space-between;position:absolute;left:26px;right:26px;top:24px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:700;letter-spacing:2.1px;text-transform:uppercase;text-shadow:0 2px 5px #0007}
+.brand svg{width:37px;height:38px;fill:#f1be6a}
+button,a{color:inherit;font:600 14px Arial,sans-serif;display:flex;align-items:center;gap:9px;background:transparent;cursor:pointer;border:none;border-radius:24px;justify-content:center;height:40px;padding:0 17px;pointer-events:auto;text-decoration:none;white-space:nowrap;position:relative}
+button:hover,a:hover{background:#eff6ed1f}button:focus-visible,a:focus-visible{outline:2px solid #ffd078}
+button.active{background:#f0f1e7;color:#112221}button.on{color:#ffce78;background:#ffcc7525}
+button svg,a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.panel,.round{background:#0b1518db;border:1px solid #d6fbfb30;box-shadow:0 6px 32px #0003;backdrop-filter:blur(15px)}
+nav,.dock,.tools{display:flex;align-items:center;gap:3px;pointer-events:auto}
+nav,.dock{padding:5px;border-radius:37px;position:absolute;left:50%;transform:translateX(-50%)}
+nav{top:22px}nav button{font-size:13px;height:35px;font-weight:600;color:#e5ece7}
+.tools{gap:10px}.icon{padding:0;width:42px;height:42px}
+footer{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:0;width:100%;text-align:center;pointer-events:none}
+.dock{bottom:0;padding:7px;gap:5px}
+#roar{background:#f7bf69;color:#1d1b13;padding:0 22px;height:42px}#roar:hover{background:#ffd992}#roar:active{transform:scale(.97)}
+.divider{width:1px;height:24px;background:#fff3;margin:0 5px}
+.hint{font-size:12px;letter-spacing:.26px;text-shadow:0 1px 6px #000;position:absolute;width:100%;bottom:73px;color:#eff7f2;transition:opacity 1s}
+#files{position:absolute;right:26px;top:79px;border-radius:20px;padding:9px;width:244px;z-index:5}
+#files button,#files a{height:44px;width:100%;padding:0 12px;justify-content:flex-start;font-weight:500;font-size:14px;border-radius:12px}
+#files svg{width:18px;color:#f4c275}
+#files h2{color:#a4bcb5;font-size:10px;letter-spacing:1.8px;margin:10px 12px 6px;text-transform:uppercase}
+#loading{position:absolute;inset:0;background:#0b1618;display:grid;place-content:center;text-align:center;gap:1em;z-index:7;font-size:14px;letter-spacing:1px;padding:20px}
+#loading:before{content:"";border:2px solid #e6f1e51f;border-top-color:#ffcc73;border-radius:50%;width:34px;height:34px;margin:auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}[hidden]{display:none!important}
+#notice{background:#112121df;position:absolute;top:110px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:18px;pointer-events:none;text-align:center}
+@media (hover:hover){[data-tip]:hover:after{content:attr(data-tip);position:absolute;background:#091516ed;color:white;font-weight:400;font-size:12px;border-radius:8px;padding:8px 12px;bottom:calc(100% + 15px);white-space:nowrap}.tools [data-tip]:hover:after{bottom:auto;top:calc(100% + 12px);right:0}}
+@media(max-width:980px){.brand{font-size:11px;letter-spacing:1px}.brand span{display:none}header{left:15px;right:15px}}
+@media(max-width:680px){header{top:12px}.brand span{display:inline}.brand svg{width:29px}.tools{gap:6px}nav{top:66px}nav button{padding:0 14px;font-size:12px}
+.icon{width:36px;height:36px}button svg{width:18px;height:18px}.dock{gap:2px;padding:5px}#roar{padding:0 13px;font-size:13px;height:37px}.divider{margin:0 2px}#files{top:58px;right:14px}.hint{font-size:11px;bottom:65px}#notice{top:126px;width:max-content;max-width:92vw}}
+@media(max-height:540px){header,nav{top:8px}.brand span,.hint{display:none}footer{bottom:8px}.dock{padding:3px}.icon,#roar{height:34px}nav{padding:2px}nav button{height:30px;padding:0 10px}#files{top:49px;max-height:78vh;overflow:auto}}
+</style>
+</head>
+<body>
+<main></main><div class="veil"></div>
+<header>
+<div class="brand"><svg viewBox="0 0 48 48"><path d="M5 9Q14 13 22 31L12 28Q10 18 5 9M21 1Q28 9 29 27L21 22Q24 16 21 1M44 7Q40 18 37 30L30 32Q31 18 44 7M22 27L29 32L37 33L31 40L20 46L11 39Z"/></svg><span>Forest Crossing</span></div>
+<div class="tools">
+<button class="icon round" id="audio" aria-label="Enable sound" data-tip="Enable sound"></button>
+<button class="icon round" id="downloads" aria-label="Downloads" aria-expanded="false" data-tip="Downloads"></button>
+</div>
+</header>
+<nav class="panel" aria-label="Choose dinosaurs"><button class="active">Indominus rex</button><button>Indoraptor</button><button>Both</button></nav>
+<div id="files" class="panel" hidden>
+<h2>Animated 3D models</h2>
+<button id="rexGLB">Indominus rex · GLB</button>
+<button id="rapGLB">Indoraptor · GLB</button>
+<h2>Project files</h2>
+<button id="offline">Offline viewer · HTML</button>
+<button id="source">Source code · ZIP</button>
+<a id="film" href="/download" download="Forest-Crossing.mp4">Earlier film · MP4</a>
+</div>
+<footer>
+<div class="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Right-drag to pan</div>
+<div class="dock panel">
+<button class="icon" id="pause"></button><button id="roar">Roar</button><div class="divider"></div>
+<button class="icon" id="closeup"></button><button class="icon" id="spin"></button><button class="icon" id="mode"></button><button class="icon" id="reset"></button>
+</div></footer>
+<div id="notice" hidden></div>
+<div id="loading">Building the 3D models…</div>
+<script>window.addEventListener('error',e=>{const el=document.querySelector('#loading');if(!el.hidden)el.textContent='Could not start 3D. Enable WebGL 2 in your browser. '+e.message})</script>
+<script>/*APP*/</script>
+</body></html>
