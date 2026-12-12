@@ -10,3 +10,4 @@ __pycache__/
 film/*.mp4
 film/shot*.jpg
 .cache/
+.vercel

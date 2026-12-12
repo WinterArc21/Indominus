@@ -29,6 +29,10 @@ Open [the viewer](http://127.0.0.1:3000/). Set the `PORT` environment variable t
 | Reset camera | Home |
 | Inspect from underneath | Tree button for studio mode |
 
+## Deploy on Vercel
+
+Import this repository into Vercel. The included configuration builds the project with `npm run build`, serves `dist/`, and opens the viewer at `/`. No environment variables are required.
+
 ## Files
 
 - [Indominus rex](models/Indominus_rex.glb) and [Indoraptor](models/Indoraptor.glb) are animated GLBs for Blender and other glTF viewers. Play the in-place `Walk_and_roar` clip to see three strides. The interactive scene adds the moving environment, light through the canopy, water and sound.

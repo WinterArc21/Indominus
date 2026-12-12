@@ -1,0 +1,9 @@
+.git
+.vercel
+node_modules
+.cache
+__pycache__
+film
+models
+docs
+dist
