@@ -153,7 +153,7 @@ function woods(random,lite,soil){
   float front=dot(branch.xz,normalize(cameraPosition.xz+vec2(.0001)))-length(branch.xz)*.28;
   float fade=smoothstep(-2.,.75,front)*smoothstep(2.,8.,length(cameraPosition.xz));
   if(fade>fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
-  vec4 moss=texture2D(map,vMapUv,.42);
+  vec4 moss=texture2D(map,vMapUv,${lite?1.32:.42});
   moss.a*=smoothstep(.007,.062,vMapUv.x)*smoothstep(0.,.066,1.-vMapUv.x);
   diffuseColor*=moss;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.166,.17),.32*smoothstep(5.,25.,abs(branch.z)));
@@ -195,7 +195,7 @@ export function habitat(scene,lite){
  sky.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
     float y=vMapUv.y*(84./31.);
     float canopy=min(y,.55)+.448*(1.-exp(-max(0.,y-.55)*2.23));
-    vec4 bg=texture2D(map,vec2(vMapUv.x,canopy),1.23);
+    vec4 bg=texture2D(map,vec2(vMapUv.x,canopy),${lite?2.24:1.23});
     diffuseColor.rgb=mix(bg.rgb*diffuseColor.rgb,vec3(.146,.253,.253),.192);
     diffuseColor.rgb=mix(vec3(.018,.036,.034),diffuseColor.rgb,smoothstep(.34,.481,y));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.191,.299,.301),smoothstep(1.56,2.58,y));`)}
@@ -227,7 +227,7 @@ export function habitat(scene,lite){
  let ctx=canvas.getContext('2d'),grad=ctx.createRadialGradient(48,48,1,48,48,48)
  grad.addColorStop(0,'#000e');grad.addColorStop(1,'#0000');ctx.fillStyle=grad;ctx.fillRect(0,0,96,96)
  let map=new T.CanvasTexture(canvas),shadow=[]
- for(let i=0;i<6;i++){
+ for(let i=0;i<8;i++){
   let sh=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
   sh.rotation.x=-Math.PI/2;group.add(sh);shadow.push(sh)
  }

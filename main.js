@@ -1,3 +1,4 @@
+import {forestLens} from './lens.js'
 import {illuminate} from "./surface.js"
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -43,6 +44,7 @@ document.querySelector('main').append(canvas)
 renderer.shadowMap.enabled=!lite;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.035,137)
+const photograph=forestLens(renderer,camera,lite)
 const controls=new OrbitControls(camera,canvas)
 controls.enableDamping=true;controls.dampingFactor=.115;controls.autoRotateSpeed=1.08;controls.zoomSpeed=1.14
 const hemi=new T.HemisphereLight(0xe2f5ff,0xb2a18a,1.16)
@@ -55,7 +57,7 @@ let mat=leather(),animals=[createAnimal(false,mat,lite),createAnimal(true,mat,li
 animals.forEach(a=>scene.add(a.group))
 let world=habitat(scene,lite)
 let weather=illuminate(animals,world)
-let paused=false,studio=false,focus=false,choice=0,t=0,distance=0,phase=.013,clock=-1,call=-6,active=[0],nextCall=5.6,prevS=[-1,-1,-1,-1]
+let paused=false,studio=false,focus=false,choice=0,t=0,distance=0,phase=.013,clock=-1,call=-6,active=[0],nextCall=5.6,prevS=Array(6).fill(-1)
 let mp3=[new Audio(call0),new Audio(call1)],foley=[new Audio(step0),new Audio(step1)],ambience=new Audio(rain),audio=false
 let muted=false
 ambience.loop=true;ambience.volume=.49
@@ -115,7 +117,7 @@ function frame(){
 }
 function select(i){
  choice=i;active=i===2?[0,1]:[i];setFocus(false);world.reset()
- phase=.026;call=-6;nextCall=t+5.7;prevS.fill(-1)
+ phase=.076;call=-6;nextCall=t+5.7;prevS.fill(-1)
  for(let j=0;j<2;j++){
   let a=animals[j];a.group.visible=active.includes(j)
   a.group.position.set(i===2?(j?1.29:-.65):0,0,i===2?(j?1.61:-1.61):0)
@@ -135,18 +137,18 @@ function advance(dt){
  if(t>=nextCall)roar()
  weather(distance,studio);world.clear()
  for(let i of active){
-  let m=animals[i],s=m.size,o=m.group.position,gait=choice===2&&i===1?phase*animals[0].stride/(s*m.stride)+.34:phase
+  let m=animals[i],s=m.size,o=m.group.position,gait=choice===2&&i===1?phase*animals[0].size*animals[0].stride/(s*m.stride)+.34:phase
   let age=t-call,j=age/(i?2.86:3.6)
   let open=smooth(.086,.24,j)*smooth(.914,.621,j)*(.938+.042*sin(age*18))
   let feet=m.pose(t,1,open,gait)
   world.contact(i*3,o.x+.2,o.z,9.24*s,2.95*s,.78)
-  feet.forEach(({x,z,phase:step,height},k)=>{
+  feet.forEach(({x,z,phase:step,height,hand,weight},k)=>{
    let x1=x*s+o.x,z1=z*s+o.z,h=i*2+k
-   if(step<prevS[h]){
-    world.impact(x1,z1,s)
-    play(foley[i],i?.35:.58)
+   if(step<prevS[h]&&(!hand||weight>.89)){
+    world.impact(x1,z1,hand?s*.52:s)
+    if(!hand)play(foley[i],i?.35:.58)
    }
-   prevS[h]=step;world.contact(i*3+k+1,x1,z1,1.79*s,1.13*s,.94-height)
+   prevS[h]=step;world.contact(i*3+k+1,x1,z1,(hand?.95:1.79)*s,(hand?.65:1.13)*s,hand?weight*max(0,.78-height*2):.94-height)
   })
  }
  if(focus){
@@ -166,7 +168,7 @@ function loop(ms){
  advance(paused?0:dt)
  controls.update(dt)
  if(!studio&&camera.position.y<.117)camera.position.y=.117
- renderer.render(scene,camera);$('loading').hidden=true
+ photograph(scene,controls.target,studio);$('loading').hidden=true
  requestAnimationFrame(loop)
 }
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>select(i))

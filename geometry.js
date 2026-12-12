@@ -87,7 +87,7 @@ export class Builder{
 // Cellular ridges at two scales. The normal, pigmentation and roughness maps
 // all share the same seed, so highlights follow the individual scales.
 export function leather(){
- let N=512,R=rng(39),cells=22,sites=Array.from({length:cells*cells},()=>[.1+.8*R(),.1+.8*R(),R()])
+ let N=768,R=rng(39),cells=28,sites=Array.from({length:cells*cells},()=>[.1+.8*R(),.1+.8*R(),R()])
  let h=new Float32Array(N*N),albedo=new Uint8Array(N*N*4),norm=new Uint8Array(N*N*4),rough=new Uint8Array(N*N*4)
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   let k=y*N+x,u=x/N*cells+.075*sin(y*TAU*7/N)+.045*sin(y*TAU*31/N),v=y/N*cells+.09*sin(x*TAU*6/N)+.036*sin(x*TAU*33/N)
@@ -98,7 +98,7 @@ export function leather(){
    if(d<a){b=a;a=d;w=site[2]}else if(d<b)b=d
   }
   let rim=smooth(0,.21,sqrt(b)-sqrt(a)),grain=R()
-  h[k]=rim*.43-.33*a+.22*w+.085*grain+.055*sin(x*.71+sin(y*.57))*sin(y*.37)
+  h[k]=rim*(.31+.178*w)-.32*a+.172*w+.091*grain+.055*sin(x*.71+sin(y*.57))*sin(y*.37)
   let lum=min(255,145+49*rim+47*w+18*grain)
   albedo.set([lum,lum,lum,255],4*k)
   rough.set([130,238-63*rim-29*w,130,255],4*k)

@@ -1,11 +1,11 @@
 import * as T from 'three'
 import rex from './rex.bin'
 import rap from './rap.bin'
-import {V,C,n,smooth,sat,sin,cos,abs,max,min,exp,hypot,section,atX} from './geometry.js'
+import {V,C,n,rng,smooth,sat,sin,cos,abs,max,min,exp,hypot,section,atX} from './geometry.js'
 
 // The zero surface contains the tail, chest, skull and all four legs. Hind and
 // front channels record the local blend in the distance field, before posing.
-export function tissue({r,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,root,thorax,neck}){
+export function tissue({r,hair,lite,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,root,thorax,neck}){
  const bin=r?rap:rex,[count,cells]=new Uint32Array(bin.buffer,bin.byteOffset,2)
  const xyz=new Int16Array(bin.buffer,bin.byteOffset+8,3*count),masks=bin.subarray(8+6*count)
  const index=new Uint16Array(bin.buffer,bin.byteOffset+8+8*count,3*cells)
@@ -14,7 +14,7 @@ export function tissue({r,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,root,thora
  const raw=new T.BufferGeometry()
  raw.setAttribute('position',new T.BufferAttribute(pos,3));raw.setIndex(new T.BufferAttribute(index,1));raw.computeVertexNormals()
  const normal=raw.attributes.normal
- const w=new Float32Array(count*40),t=new Float32Array(w.length)
+ const w=new Float32Array(count*64),t=new Float32Array(w.length)
  const rgb=[],dir=V(),vec=V(),lap=new Float32Array(3*count),degree=new Float32Array(count)
  for(let j=0;j<index.length;j++){
   let i=index[j],k=index[j%3===2?j-2:j+1];degree[i]++
@@ -27,7 +27,7 @@ export function tissue({r,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,root,thora
   let {hip,knee,heel,foot,arm,elbow,wrist,glute,pad,scap,flank}=legs[z>0?0:1]
   let lh=masks[i*2]/255,la=masks[i*2+1]/255
   let lat=smooth(.07,.56,Z/F),thickness=smooth(.9,.23,dy)
-  const add=(k,val)=>{w[i*40+k]+=max(0,val)}
+  const add=(k,val)=>{w[i*64+k]+=max(0,val)}
   // Distribute pull well past the visible border of the thigh. Distinct bones
   // carry the pelvis, superficial gluteal mass, abdominal skin and quadriceps.
   let action=smooth(1.54,.44,abs(x-.092+dy*.24))*lat*thickness
@@ -86,24 +86,57 @@ export function tissue({r,skin,H,A,Y,N,F,legs,bodyBone,pigment,barrel,root,thora
  for(let iter=0;iter<6;iter++){
   t.fill(0)
   for(let j=0;j<index.length;j++){
-   let i=index[j]*40,k=index[j%3===2?j-2:j+1]*40
-   for(let c=0;c<40;c++)t[i+c]+=w[k+c]
+   let i=index[j]*64,k=index[j%3===2?j-2:j+1]*64
+   for(let c=0;c<64;c++)t[i+c]+=w[k+c]
   }
   for(let i=0;i<count;i++){
    let f=.59/max(1,degree[i])
-   for(let j=i*40;j<i*40+40;j++)w[j]=w[j]*.41+f*t[j]
+   for(let j=i*64;j<i*64+64;j++)w[j]=w[j]*.41+f*t[j]
   }
  }
  const first=skin.p.length/3
  for(let i=0;i<count;i++){
   let p=vec.fromArray(pos,i*3),rank=[]
-  for(let k=0;k<40;k++)if(w[40*i+k]>.00001)rank.push(k)
-  rank.sort((a,b)=>w[i*40+b]-w[i*40+a]);rank=rank.slice(0,4)
-  let norm=rank.reduce((sum,k)=>sum+w[i*40+k],0)
+  for(let k=0;k<64;k++)if(w[64*i+k]>.00001)rank.push(k)
+  rank.sort((a,b)=>w[i*64+b]-w[i*64+a]);rank=rank.slice(0,4)
+  let norm=rank.reduce((sum,k)=>sum+w[i*64+k],0)
   skin.point(p,rgb[i],p.x+.38*p.z,p.y-.58*p.z)
-  for(let j=0;j<4;j++){skin.joints.push(rank[j]??0);skin.weights.push(j<rank.length?w[i*40+rank[j]]/norm:0)}
+  for(let j=0;j<4;j++){skin.joints.push(rank[j]??0);skin.weights.push(j<rank.length?w[i*64+rank[j]]/norm:0)}
  }
  for(let i of index)skin.i.push(i+first)
+ // Distribute keeled plates on the actual back, then copy the support
+ // vertex's complete joint weights. The broad bases sit below the skin.
+ const scatter=rng(r?7201:8455),occupied=[]
+ for(let trial=0;trial<count*2;trial++){
+  let i=Math.floor(scatter()*count)
+  const p=V().fromArray(pos,3*i),{x,y,z}=p
+  if(x>N+.27||x< -6.47)continue
+  let [,c,h,w]=tables[max(0,min(1199,Math.round((x+7.9)*100)))]
+  let alt=(y-c)/max(.04,h),width=abs(z)/max(.05,w)
+  if(alt<.28||width>1.15)continue
+  dir.fromBufferAttribute(normal,i)
+  if(dir.y<.16)continue
+  const high=smooth(.34,.963,alt),thick=smooth(.06,.65,h)
+  if(scatter()>(.025+.21*high)*(.65+n(x*1.63,y,z*3)))continue
+  let rad=(r?.071:.11)*(.58+.51*high)*(.46+.63*thick)*(.45+.81*scatter())
+  if(occupied.some(([pt,radius])=>pt.distanceToSquared(p)<(.93*(rad+radius))**2))continue
+  occupied.push([p,rad])
+  const A=V().crossVectors(dir,V(1,.04,.16*scatter())).normalize(),B=V().crossVectors(A,dir)
+  const height=rad*(.54+high*(r?.36:1.18)*(.37+scatter()))*(scatter()<.11?.58:1)
+  let skid=.27+scatter()*.62,orient=scatter()*6.28
+  let start=(first+i)*4
+  skin.grid(lite?4:6,lite?7:10,(t,s)=>{
+   const a=s*6.2831853
+   let f=(.98+.14*sin(3*a+orient)+.064*cos(6*a))*(.012+1-t**1.55)
+   const v=p.clone().addScaledVector(dir,height*t-rad*.38).addScaledVector(B,rad*1.28*f*cos(a)-t*height*skid).addScaledVector(A,rad*.77*f*sin(a))
+   skin.point(v,rgb[i].clone().multiplyScalar(.49+.73*sin(t*2.9)+.24*cos(a*2)),v.x+.34*v.z,v.y-.56*v.z)
+   for(let u=0;u<4;u++){skin.joints.push(skin.joints[start+u]);skin.weights.push(skin.weights[start+u])}
+  })
+  if(x>-.86&&alt>.78&&scatter()<(r?.48:.085)){
+   let L=(r?.69:.34)*(.57+.78*scatter()),q=V(-L,L*.52,z*L*.55)
+   hair.tube([[...p.toArray(),.014],[...p.clone().addScaledVector(q,.44).add(V(0,L*.156,0)).toArray(),.009],[...p.clone().add(q).toArray(),.0004]],C(0x17191a),bodyBone(p),5,4)
+  }
+ }
  // Raised nasal and cheek scales follow the skull, seated into the actual
  // implicit surface. Tangent directions put the long edge along the snout.
  let m=11857

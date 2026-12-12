@@ -1,6 +1,8 @@
 # Forest Crossing
 
-Orbit an Indominus rex and an Indoraptor as they walk through a rain-soaked forest. The interactive scene uses WebGL 2 and Three.js. Both animals have a 35-bone rig, a continuous body mesh, procedural scales and a walk cycle with planted feet.
+Orbit an Indominus rex and an Indoraptor as they walk through a rain-soaked forest. The interactive scene uses WebGL 2 and Three.js. The Indominus has a broad skull, an uneven ridge of bony plates and a heavy two-legged stride. The narrower Indoraptor drops into a four-limbed stalk and rises to call. Each has a continuous body mesh and a 52-bone rig.
+
+Press **F** to follow the head, then **R** to see the jaw and tongue move. Orbit to the side to watch the skin over the hips bunch as each leg takes weight. The viewer varies scale size across the face, body and joints. Hardware graphics add moving reflections, cast shadows and background blur on supported devices.
 
 ![Indominus rex and Indoraptor in the interactive forest](docs/forest-crossing.jpg)
 
@@ -52,6 +54,12 @@ Run the movement checks with Bash. The Blender import check is optional.
 ```sh
 bash tests/run.sh
 blender -b -P tests/importcheck.py
+```
+
+For repeatable camera checks, install Playwright separately and set `CHROMIUM` to your Chromium executable, or use the browser installed by Playwright. The command below writes JPEGs into `.cache/views/`. Each argument selects the animal (0 or 1), camera, optional roar intensity, stride phase and time in seconds. Set `FULL=1` to test the full graphics path.
+
+```sh
+node tests/views.cjs 0-face-.82-.32 1-profile-.21-.59 0-side 1-sf 1-sr
 ```
 
 To regenerate the earlier film on a system with EGL, OpenGL and FFmpeg, install the film dependencies in a Python environment and run the renderer. It writes to `film/rendered.mp4` by default. After rendering, open `film/film-player.html` locally to watch it.
