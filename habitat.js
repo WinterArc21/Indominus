@@ -16,8 +16,8 @@ function basin(){
   varying vec3 wp;
   void main(){
    vec2 p=wp.xz+vec2(path,0.);
-   vec3 h=texture2D(gravel,p/11.).rgb;
-   vec3 f=texture2D(gravel,p*.47).rgb;
+   vec3 h=texture2D(gravel,p/6.7).rgb;
+   vec3 f=texture2D(gravel,p*.78).rgb;
    float mud=smoothstep(.49,.605,h.g+.104*f.r-.15*(1.-smoothstep(.15,2.5,abs(p.y)))+.36*smoothstep(1.1,4.,abs(wp.z)));
    vec2 d=(f.gb-.5)*.009+(h.rg-.5)*.015;
    float wave=0.;
@@ -30,7 +30,7 @@ function basin(){
     wave+=w;d+=.045*w*delta/(.02+length(delta));
    }
    // Rain dimples and capillary ripples
-   vec2 cell=p*2.7;
+   vec2 cell=p*4.65;
    float flash=0.;
    for(int j=0;j<2;j++){
     cell=cell.yx+vec2(3.49,8.53);
@@ -47,7 +47,7 @@ function basin(){
    vec3 mirror=texture2D(tDiffuse,coord).rgb;
    float fres=pow(1.-abs(normalize(cameraPosition-wp).y),3.);
    vec3 liquid=vec3(.006,.017,.016)+mirror*vec3(.55,.69,.73)*(.46+.54*fres)+flash*.47;
-   vec2 uv=vec2(p.x*.086+.39,.267+.025*sin(2.9*p.y+f.z*.14)+.017*sin(p.y*1.3+.6*h.y));
+   vec2 uv=vec2(p.x*.151+.39,.267+.025*sin(2.9*p.y+f.z*.14)+.017*sin(p.y*1.3+.6*h.y));
    uv.x+=.006*(f.r-.5)+.039*h.b+.039*p.y;
    vec3 earth=texture2D(soil,uv).rgb;
    vec3 bank=(earth*1.03+vec3(.012,.009,.005))*(.27+1.27*f.g)*(.35+h.r)+mirror*.071;
@@ -78,24 +78,26 @@ function woods(random,lite,soil){
  texture.colorSpace=T.SRGBColorSpace
  let thicket=new Builder(),stones=new Builder(),shrubs=new Builder()
  for(let q of [-1,1]){
-  for(let i=0;i<6;i++){
-   let large=i<8,dist=(large?6.9+random()*15:4.3+random()*7)
-   let x=large?(i+random()*.67)*6-18:random()*36-18
-   let length=large?10.2+random()*7:1.3+3.5*random()**2
-   let angle=(random()-.5)*(large?1:1.93)
-   let side=random()>.5?1:-1
-   let tint=C(0xe3faff).multiplyScalar((large?.46:.63)+random()*.44)
-   let floor=large?-1.55:-.16
+  // Set the trunk width and the height of the vegetation independently.
+  // Keep the recognizable leaves by the stream small, with taller trees behind.
+  for(let i=0;i<24;i++){
+   let far=i<9,spaces=far?9:15
+   let dist=far?11+random()*9:5.2+random()*5.5
+   let x=(i%spaces+random()*.78)*36/spaces-18
+   let width=far?4.7+random()*2.75:2.15+random()*1.74
+   let height=far?13+random()*7:7.4+random()*4.7
+   let angle=(random()-.5)*1.25,side=random()>.5?1:-1
+   let tint=C(0xe3faff).multiplyScalar((far?.47:.55)+random()*.42)
    let wave=random()*4
-   thicket.grid(large?7:5,10,(s,t)=>{
-    let l=(t-.5)*length*.593*side
-    let depth=.194*length*((t-.53)**2*3+sin(t*5+wave)*.14)
-    let p=V(x+l*cos(angle)+depth*sin(angle),floor+s*length*(.96+.84*s*s*s),q*(dist+l*sin(angle)-depth))
-    thicket.point(p,tint.clone().multiplyScalar(.37+.63*smooth(0,.29,s)),large?t:.38+.61*t,s*(large?1:.437))
+   thicket.grid(8,8,(s,t)=>{
+    let l=(t-.5)*width*side
+    let depth=.273*width*((t-.53)**2*3+sin(t*5+wave)*.14)
+    let p=V(x+l*cos(angle)+depth*sin(angle),-.49+s*height*(.58+2.91*s*s*s*s*s),q*(dist+l*sin(angle)-depth))
+    thicket.point(p,tint.clone().multiplyScalar(.38+.62*smooth(0,.29,s)),t,s)
    },false,false)
   }
-  for(let i=0;i<(lite?69:122);i++){
-   let x=random()*36-18,z=q*(1.8+random()*7),w=.034+random()**3*.357*smooth(1.85,5,abs(z))
+  for(let i=0;i<(lite?114:185);i++){
+   let x=random()*36-18,z=q*(1.72+random()*4.65),w=.023+random()**2*.24*smooth(1.58,4.1,abs(z))
    let col=C(0x181c14).multiplyScalar(.4+random()*.89)
    stones.oval([x,.008,z],[w*1.2,w*.252,w*.89],p=>col.clone().multiplyScalar(.42+random()*.8),undefined,9,5,[.12,x,.052])
   }
@@ -128,11 +130,27 @@ function woods(random,lite,soil){
    }
   }
  }
- for(let q of [-1,1])for(let i=0;i<(lite?16:33);i++){
-  let z=3.45+random()**1.5*3.26,l=(.7+random()*1.1)*min(1.93,z*.282)
+ for(let q of [-1,1])for(let i=0;i<(lite?36:64);i++){
+  let z=2.98+random()**1.5*2.75,l=(.39+.76*random())*min(1.18,z*.213)
   fern(random()*36-18,q*z,l)
  }
 
+ // Small sedges at the waterline give the feet a consistent size reference.
+ const grass=rng(6812)
+ for(let q of [-1,1])for(let i=0;i<(lite?115:188);i++){
+  const x=grass()*36-18,z=2.9+grass()*1.36,span=.12+grass()*.31
+  const green=C(0x52672e).multiplyScalar(.39+grass()*.68)
+  for(let j=0;j<13;j++){
+   const a=grass()*TAU,d=V(cos(a),0,sin(a)),w=V(-d.z,0,d.x).multiplyScalar(.004+grass()*.012)
+   const base=V(x+.13*grass(),.008,q*z).addScaledVector(d,.08*grass())
+   const h=span*(.4+grass()*.65),bend=grass()*.97*h
+   shrubs.grid(3,1,(t,s)=>{
+    const pos=base.clone().addScaledVector(w,(2*s-1)*(1-t*t)).addScaledVector(d,bend*t*t)
+    pos.y+=h*t-.35*t*t*bend
+    shrubs.point(pos,green.clone().multiplyScalar(.14+t*t*.96),pos.x,pos.z)
+   })
+  }
+ }
  let g=new T.Group()
  const shrubMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  shrubMat.onBeforeCompile=s=>{
@@ -155,6 +173,8 @@ function woods(random,lite,soil){
   if(fade>fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
   vec4 moss=texture2D(map,vMapUv,${lite?1.32:.42});
   moss.a*=smoothstep(.007,.062,vMapUv.x)*smoothstep(0.,.066,1.-vMapUv.x);
+  float mist=smoothstep(.72,1.,vMapUv.y);
+  if(mist>fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.005837,.06711)))))discard;
   diffuseColor*=moss;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.166,.17),.32*smoothstep(5.,25.,abs(branch.z)));
   diffuseColor.rgb*=.174+.826*smoothstep(.19,2.5,branch.y);
@@ -210,12 +230,12 @@ export function habitat(scene,lite){
  const rainG=new T.BufferGeometry(),a=[]
  for(let i=0;i<1540;i++){
   let x=rand()*27-13.5,y=rand()*12,z=rand()*24-12
-  a.push(x,y,z,x+.017,y+.103+rand()*.22,z)
+  a.push(x,y,z,x+.017,y+.065+rand()*.112,z)
  }
  rainG.setAttribute('position',new T.Float32BufferAttribute(a,3))
  let rain=new T.LineSegments(rainG,new T.LineBasicMaterial({transparent:true,opacity:.097,color:0xd1f3fc,depthWrite:false}))
  group.add(rain)
- let splash=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({size:.036,color:0xcee8ed,transparent:true,opacity:.74,depthWrite:false}))
+ let splash=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({size:.021,color:0xcee8ed,transparent:true,opacity:.74,depthWrite:false}))
  let droplets=new T.Float32BufferAttribute(new Float32Array(6*124*3),3)
  splash.geometry.setAttribute('position',droplets);splash.frustumCulled=false;group.add(splash)
  const jets=Array.from({length:124},()=>[TAU*rand(),.5+rand()*2.9,rand()**1.62*3.63+.65,rand()*.13])

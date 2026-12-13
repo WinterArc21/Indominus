@@ -88,14 +88,14 @@ function lighting(){
  world.group.visible=!studio;world.reset()
  scene.background=C(studio?0x203136:0x799a98);scene.fog=studio?null:world.haze
  hemi.intensity=studio?1.62:1.12
- controls.maxPolarAngle=studio?Math.PI-.004:Math.PI*.495;controls.minPolarAngle=.004
+ controls.maxPolarAngle=studio?Math.PI-.004:Math.PI*.73;controls.minPolarAngle=.004
  $('mode').classList.toggle('on',studio)
  icon('mode','mode',studio?'Forest view':'Studio view')
 }
 function setFocus(value){
  focus=value;$('closeup').classList.toggle('on',focus);icon('closeup','closeup',focus?'Full body':'Head view')
 }
-let tracking=V()
+let tracking=V(),restZoom=1
 function centerHead(a){
  const tip=a.bones[4].localToWorld(V(1.22,-.17,0))
  return a.head.localToWorld(V(.887,.346,0)).lerp(tip,.369)
@@ -103,16 +103,28 @@ function centerHead(a){
 function frame(){
  let a=animals[active[0]],size=a.size,wide=choice===2
  const ratio=Math.max(.99,1.53/camera.aspect)
- camera.zoom=Math.min(1,1.75/ratio);controls.minDistance=.35;controls.maxDistance=34
+ camera.fov=33;camera.zoom=Math.min(1,1.75/ratio);controls.minDistance=.35;controls.maxDistance=34
  if(focus){
   tracking=centerHead(a)
   controls.target.copy(tracking)
   camera.position.copy(tracking).add(V(3.85,.569,4.05).multiplyScalar(size*Math.min(1.75,ratio)))
+ }else if(!studio){
+  // Approach from the front on narrow screens so the body recedes
+  // into the frame without moving the camera above the animals.
+  let portrait=1-smooth(.49,1.56,camera.aspect)
+  camera.fov=42+portrait*6
+  camera.zoom=min(1,camera.aspect/.50)
+  let azimuth=wide?.58+.82*portrait:.61+.78*portrait
+  let range=wide?12.4+5.8*portrait:10.22+.67*portrait+.69*Math.exp(-(((camera.aspect-1.285)/.24)**2))
+  let target=V(wide?.55+1.15*portrait:.79+1.56*portrait,wide?2.53:choice?2.15:2.72,0).multiplyScalar(size)
+  controls.target.copy(target)
+  camera.position.set(target.x+range*size*sin(azimuth),wide?1.51:choice?.66:1.04,range*size*cos(azimuth))
  }else{
   let target=V(.38,wide?2.07:a.H*.72,0).multiplyScalar(size)
   controls.target.copy(target)
   camera.position.copy(target).add((wide?V(8.5,3.46,14.62):V(6.51,1.55,13.68)).multiplyScalar(size*Math.min(1.75,ratio)))
  }
+ restZoom=camera.zoom
  camera.updateProjectionMatrix();controls.update()
 }
 function select(i){
@@ -135,6 +147,13 @@ function advance(dt){
  let a=animals[active[0]],speed=a.size*a.stride/a.period,cadence=1+.054*sin(.97*t)-.073*sin(t*.78+.33)-.245*smooth(.05,.85,t-call)*smooth(3.2,1.73,t-call),dx=speed*dt*cadence
  distance+=dx;t+=dt;phase+=dt*cadence/a.period
  if(t>=nextCall)roar()
+ // As the head rises, leave room for the crest without changing the
+ // orbit point or pulling against a drag. Ignore individual jaw tremors.
+ const age=(t-call)/(choice===1?2.86:3.6)
+ const lift=smooth(.008,.24,age)*smooth(.995,.64,age)
+ const widening=studio||focus?0:choice===0?.237:choice===1?.074:.058
+ const zoom=restZoom/(1+lift*widening)
+ if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
  weather(distance,studio);world.clear()
  for(let i of active){
   let m=animals[i],s=m.size,o=m.group.position,gait=choice===2&&i===1?phase*animals[0].size*animals[0].stride/(s*m.stride)+.34:phase
